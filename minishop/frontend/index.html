@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MiniShop - Trang Chủ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+      ~
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="css/index.css" />
+  </head>
+  <body>
+    <!-- Overlay cho drawer -->
+    <div id="cartOverlay" class="drawer-overlay" onclick="closeCart()"></div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer"></div>
+
+    <!-- Orders Modal (Thêm vào đây) -->
+    <div id="ordersModal" class="modal-backdrop">
+      <div class="modal-content" style="max-width: 800px; max-height: 80vh">
+        <div class="modal-header">
+          <h3><i class="fas fa-box-open"></i> Đơn hàng của tôi</h3>
+          <button class="btn-close" onclick="closeOrdersModal()">
+            &times;
+          </button>
+        </div>
+        <div class="modal-body" style="overflow-y: auto; padding: 20px">
+          <div id="ordersList">
+            <div style="text-align: center; padding: 40px">
+              <i class="fas fa-spinner fa-spin fa-2x"></i>
+              <div style="margin-top: 16px">Đang tải danh sách đơn hàng...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Detail Modal (Thêm vào đây) -->
+    <div id="orderDetailModal" class="modal-backdrop">
+      <div class="modal-content" style="max-width: 700px; max-height: 90vh">
+        <div class="modal-header">
+          <h3 id="orderDetailTitle">
+            <i class="fas fa-file-invoice"></i> Chi tiết đơn hàng
+          </h3>
+          <button class="btn-close" onclick="closeOrderDetailModal()">
+            &times;
+          </button>
+        </div>
+        <div class="modal-body" style="overflow-y: auto; padding: 20px">
+          <div id="orderDetailContent"></div>
+        </div>
+      </div>
+    </div>
+
+    <header class="topbar">
+      <div class="brand" id="homeBtn">
+        <div class="logo">M</div>
+        Mini Shop
+      </div>
+      <div class="search">
+        <input
+          id="searchInput"
+          placeholder="Tìm sản phẩm, ví dụ: áo cardigan"
+          onkeypress="if(event.key === 'Enter') doSearch()"
+        />
+        <button onclick="doSearch()"><i class="fas fa-search"></i></button>
+      </div>
+
+      <div class="top-actions">
+        <div class="icon-btn" onclick="openCart()">
+          <i class="fas fa-shopping-cart"></i>
+          Giỏ hàng <span id="topCount" class="cart-bubble">0</span>
+        </div>
+
+        <div class="icon-btn user-btn" id="userBtnWrapper">
+          <div id="userBtn">
+            <i class="fas fa-user"></i>
+            <span id="userText">Đăng nhập</span>
+            <i
+              class="fas fa-caret-down"
+              style="margin-left: 4px; font-size: 0.8em"
+            ></i>
+          </div>
+          <div class="user-menu" id="userMenu">
+            <div class="menu-item" onclick="goToLoginPage()">
+              <i class="fas fa-sign-in-alt"></i> Đăng nhập
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="grid">
+        <section>
+          <h2 style="margin: 0 0 12px 0">Sản Phẩm Nổi Bật</h2>
+
+          <!-- Filter categories -->
+          <div class="categories" id="categoryFilter">
+            <button class="category-btn active" data-category="all">
+              Tất cả
+            </button>
+            <button class="category-btn" data-category="Áo">Áo</button>
+            <button class="category-btn" data-category="Quần">Quần</button>
+            <button class="category-btn" data-category="Giày dép">
+              Giày dép
+            </button>
+            <button class="category-btn" data-category="Túi xách">
+              Túi xách
+            </button>
+            <button class="category-btn" data-category="Phụ kiện">
+              Phụ kiện
+            </button>
+          </div>
+
+          <!-- Main products grid -->
+          <div class="products" id="productGrid">
+            <div style="text-align: center; padding: 40px; grid-column: 1/-1">
+              <i
+                class="fas fa-spinner fa-spin"
+                style="
+                  font-size: 36px;
+                  color: var(--accent);
+                  margin-bottom: 16px;
+                "
+              ></i>
+              <div>Đang tải sản phẩm...</div>
+            </div>
+          </div>
+
+          <!-- Discounted products section -->
+          <div class="featured-section">
+            <div class="section-header">
+              <h3 class="section-title">Sản phẩm khuyến mãi</h3>
+              <a href="#" class="view-all" onclick="viewAllDiscounted()"
+                >Xem tất cả</a
+              >
+            </div>
+            <div class="products" id="discountedProducts">
+              <!-- Discounted products will be loaded here -->
+            </div>
+          </div>
+        </section>
+
+        <!-- Mini cart sidebar -->
+        <aside class="mini-cart">
+          <div class="mini-header">
+            <strong><i class="fas fa-shopping-cart"></i> Giỏ hàng</strong>
+            <button class="btn" onclick="clearCart()">Xóa tất cả</button>
+          </div>
+          <div class="cart-list" id="miniCartList">
+            <div
+              style="text-align: center; color: var(--muted); padding: 20px 0"
+            >
+              <i
+                class="fas fa-shopping-cart"
+                style="font-size: 36px; margin-bottom: 12px; color: #e0e0e0"
+              ></i>
+              <div>Giỏ hàng trống</div>
+              <div style="font-size: 14px; margin-top: 4px">
+                Hãy thêm sản phẩm để xem tại đây
+              </div>
+            </div>
+          </div>
+          <div class="summary">
+            <div class="summary-row">
+              <span>Tạm tính</span><span id="miniSubtotal">0 VNĐ</span>
+            </div>
+            <div class="summary-row">
+              <span>Phí vận chuyển</span><span id="miniShip">0 VNĐ</span>
+            </div>
+            <div class="summary-row" style="font-weight: 700">
+              <span>Tổng</span><span id="miniTotal">0 VNĐ</span>
+            </div>
+            <button class="checkout-btn" onclick="openCart(true)">
+              <i class="fas fa-shopping-bag" style="margin-right: 8px"></i>
+              Mua hàng
+            </button>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Cart Drawer -->
+    <div id="cartDrawer" class="drawer" aria-hidden="true">
+      <div class="header">
+        <h3 style="margin: 0">
+          <i class="fas fa-shopping-cart"></i> Giỏ hàng của bạn
+        </h3>
+        <div style="display: flex; gap: 8px; align-items: center">
+          <button class="btn" onclick="closeCart()">
+            <i class="fas fa-times"></i> Đóng
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable content -->
+      <div class="drawer-content">
+        <table class="cart-table" id="cartTable"></table>
+
+        <div style="margin-top: 20px">
+          <h4 style="margin: 0 0 12px 0">
+            <i class="fas fa-map-marker-alt"></i> Địa chỉ giao hàng
+          </h4>
+          <select
+            id="addressSelect"
+            style="
+              width: 100%;
+              padding: 12px;
+              border-radius: 8px;
+              border: 1px solid #e6e9ef;
+              background: white;
+              margin-bottom: 20px;
+            "
+          >
+            <option value="HN">🏠 167 Thanh Nhàn, Hai Bà Trưng, Hà Nội</option>
+            <option value="HCM">🏢 55 Giải Phóng, Hai Bà Trưng, Hà Nội</option>
+            <option value="DN">🏘️ 15 Lê Duẩn, Hải Châu, Đà Nẵng</option>
+            <option value="add-new">➕ Thêm địa chỉ mới</option>
+          </select>
+
+          <h4 style="margin: 0 0 12px 0">
+            <i class="fas fa-tag"></i> Mã giảm giá
+          </h4>
+          <div style="display: flex; gap: 8px; margin-bottom: 20px">
+            <input
+              id="couponInput"
+              placeholder="Nhập mã giảm giá"
+              style="
+                flex: 1;
+                padding: 12px;
+                border-radius: 8px;
+                border: 1px solid #e6e9ef;
+                background: white;
+              "
+            />
+            <button class="btn" onclick="applyCoupon()">
+              <i class="fas fa-check"></i> Áp dụng
+            </button>
+          </div>
+
+          <div
+            id="appliedCouponDrawer"
+            style="
+              padding: 12px;
+              background: #f0fff4;
+              border-radius: 8px;
+              margin-bottom: 20px;
+              display: none;
+            "
+          >
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+              "
+            >
+              <span
+                ><strong id="couponCodeDrawer"></strong> - Giảm
+                <span id="couponValueDrawer"></span
+              ></span>
+              <button
+                onclick="removeCoupon()"
+                style="
+                  color: #ff4757;
+                  background: none;
+                  border: none;
+                  cursor: pointer;
+                  padding: 4px 8px;
+                "
+              >
+                <i class="fas fa-times"></i> Xóa
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fixed footer -->
+      <div class="drawer-footer">
+        <div class="summary-row">
+          <span>Tạm tính</span><span id="drawerSubtotal">0 VNĐ</span>
+        </div>
+        <div class="summary-row">
+          <span>Khuyến mãi</span><span id="drawerDiscount">-0 VNĐ</span>
+        </div>
+        <div class="summary-row">
+          <span>Phí vận chuyển</span><span id="drawerShip">0 VNĐ</span>
+        </div>
+        <div
+          class="summary-row"
+          style="font-size: 18px; font-weight: 800; color: var(--accent)"
+        >
+          <span>Tổng cộng</span><span id="drawerTotal">0 VNĐ</span>
+        </div>
+        <button
+          class="checkout-btn"
+          onclick="proceedToCheckout()"
+          style="margin-top: 16px"
+        >
+          <i class="fas fa-credit-card" style="margin-right: 8px"></i>
+          Thanh toán
+        </button>
+      </div>
+    </div>
+
+    <!-- Modal Payment -->
+    <div id="modalBackdrop" class="modal-backdrop">
+      <div class="modal">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <h3><i class="fas fa-credit-card"></i> Thanh toán đơn hàng</h3>
+          <button class="btn" onclick="closeModal()">
+            <i class="fas fa-times"></i> Đóng
+          </button>
+        </div>
+
+        <div class="payment-grid">
+          <div>
+            <div class="payment-method" style="margin-bottom: 16px">
+              <h4><i class="fas fa-map-marker-alt"></i> Địa chỉ giao hàng</h4>
+              <select
+                id="addressSelectModal"
+                style="
+                  width: 100%;
+                  padding: 10px;
+                  border-radius: 8px;
+                  margin-top: 8px;
+                  border: 1px solid #e6e9ef;
+                "
+              >
+                <option value="HN">167 Thanh Nhàn, Hai Bà Trưng, Hà Nội</option>
+                <option value="HCM">55 Giải Phóng, Hai Bà Trưng, Hà Nội</option>
+                <option value="DN">15 Lê Duẩn, Hải Châu, Đà Nẵng</option>
+              </select>
+            </div>
+
+            <div class="payment-method" style="margin-bottom: 16px">
+              <h4><i class="fas fa-tag"></i> Mã giảm giá</h4>
+              <div style="display: flex; gap: 8px; margin-top: 8px">
+                <input
+                  id="couponInputModal"
+                  placeholder="Nhập mã giảm giá"
+                  style="
+                    flex: 1;
+                    padding: 10px;
+                    border-radius: 8px;
+                    border: 1px solid #e6e9ef;
+                  "
+                />
+                <button class="btn" onclick="applyCouponModal()">
+                  <i class="fas fa-check"></i> Áp dụng
+                </button>
+              </div>
+              <div
+                id="couponStatus"
+                style="margin-top: 8px; font-size: 14px; color: var(--muted)"
+              ></div>
+
+              <div
+                id="appliedCoupon"
+                style="
+                  margin-top: 8px;
+                  padding: 8px;
+                  background: #f0fff4;
+                  border-radius: 6px;
+                  display: none;
+                "
+              >
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                  "
+                >
+                  <span
+                    ><strong id="couponCode"></strong> - Giảm
+                    <span id="couponValue"></span
+                  ></span>
+                  <button
+                    onclick="removeCoupon()"
+                    style="
+                      color: #ff4757;
+                      background: none;
+                      border: none;
+                      cursor: pointer;
+                    "
+                  >
+                    <i class="fas fa-times"></i> Xóa
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="payment-method">
+              <h4>
+                <i class="fas fa-money-bill-wave"></i> Phương thức thanh toán
+              </h4>
+              <div class="tabs" style="margin-top: 8px">
+                <div
+                  class="tab active"
+                  data-method="zalopay"
+                  onclick="switchMethod(event)"
+                >
+                  <i class="fas fa-qrcode"></i> ZaloPay (QR)
+                </div>
+                <div
+                  class="tab"
+                  data-method="bank"
+                  onclick="switchMethod(event)"
+                >
+                  <i class="fas fa-university"></i> Chuyển khoản
+                </div>
+                <div
+                  class="tab"
+                  data-method="cod"
+                  onclick="switchMethod(event)"
+                >
+                  <i class="fas fa-truck"></i> COD
+                </div>
+              </div>
+
+              <div id="paymentContent" style="margin-top: 16px"></div>
+            </div>
+          </div>
+
+          <aside
+            style="
+              padding: 16px;
+              background: var(--card);
+              border-radius: 10px;
+              box-shadow: var(--shadow);
+              align-self: flex-start;
+              position: sticky;
+              top: 20px;
+            "
+          >
+            <h4><i class="fas fa-receipt"></i> Tóm tắt đơn hàng</h4>
+
+            <div style="max-height: 300px; overflow-y: auto; margin: 12px 0">
+              <div id="checkoutSummary"></div>
+            </div>
+
+            <div style="border-top: 1px solid #eef2f6; padding-top: 12px">
+              <div class="summary-row">
+                <span>Tạm tính</span>
+                <span id="paySubtotal">0 VNĐ</span>
+              </div>
+              <div class="summary-row">
+                <span>Giảm giá</span>
+                <span id="payDiscount">-0 VNĐ</span>
+              </div>
+              <div class="summary-row">
+                <span>Phí vận chuyển</span>
+                <span id="payShip">0 VNĐ</span>
+              </div>
+              <div
+                class="summary-row"
+                style="font-weight: 700; font-size: 18px; color: var(--accent)"
+              >
+                <span>Tổng thanh toán</span>
+                <span id="payTotal">0 VNĐ</span>
+              </div>
+
+              <button
+                class="checkout-btn"
+                onclick="confirmPayment()"
+                style="margin-top: 16px"
+              >
+                <i class="fas fa-lock" style="margin-right: 8px"></i>
+                Xác nhận thanh toán
+              </button>
+
+              <div
+                style="
+                  margin-top: 12px;
+                  font-size: 12px;
+                  color: var(--muted);
+                  text-align: center;
+                "
+              >
+                <i class="fas fa-shield-alt"></i> Thanh toán an toàn & bảo mật
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/index.js"></script>
+  </body>
+</html>
